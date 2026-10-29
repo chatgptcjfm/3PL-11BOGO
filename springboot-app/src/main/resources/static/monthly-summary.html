@@ -7,8 +7,8 @@
   <meta name="description" content="3PL 센터별 월간 출고 실적과 결품·미배송 집계">
   <title>한달치 요약 | 3PL Control Tower</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/css/app.css?v=monthly-summary-1">
-  <link rel="stylesheet" href="/css/monthly.css?v=monthly-summary-1">
+  <link rel="stylesheet" href="/css/app.css?v=monthly-summary-calendar-2">
+  <link rel="stylesheet" href="/css/monthly.css?v=monthly-summary-calendar-2">
 </head>
 <body class="monthly-page">
   <div class="app-shell">
@@ -61,7 +61,24 @@
             <h1>한달치 요약 <span class="heading-tag">월간 리포트</span></h1>
             <p class="page-subtitle">등록된 일일보고를 모아 월간 출고 실적과 센터별 이슈를 확인합니다.</p>
           </div>
-          <label class="month-select-wrap" for="month-select"><span>요약 기준 월</span><input id="month-select" type="month" aria-label="요약 기준 월"></label>
+          <div class="date-picker-wrap monthly-date-picker-wrap" id="month-picker-wrap">
+            <button class="date-picker-control" id="month-picker-control" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="month-calendar">
+              <span class="calendar-icon" aria-hidden="true">▦</span>
+              <span class="date-picker-label">요약 월</span>
+              <span class="date-picker-value" id="month-picker-label">월 선택</span>
+              <span class="date-picker-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <input id="month-select" type="hidden" aria-label="요약 기준 월">
+            <section class="report-calendar month-calendar" id="month-calendar" role="dialog" aria-label="요약 월 달력" hidden>
+              <header class="calendar-header">
+                <button class="calendar-month-button" id="calendar-previous-year" type="button" aria-label="이전 연도">‹</button>
+                <h2 id="calendar-year-label">—</h2>
+                <button class="calendar-month-button" id="calendar-next-year" type="button" aria-label="다음 연도">›</button>
+              </header>
+              <div class="month-grid" id="month-grid" role="group" aria-label="월 선택"></div>
+              <p class="calendar-legend"><span class="calendar-legend-dot"></span> 보고서가 등록된 월만 선택할 수 있습니다</p>
+            </section>
+          </div>
         </section>
 
         <section class="monthly-banner" aria-label="월간 보고 범위">
@@ -143,6 +160,6 @@
       </div>
     </main>
   </div>
-  <script src="/js/monthly-summary.js?v=monthly-summary-1" defer></script>
+  <script src="/js/monthly-summary.js?v=monthly-summary-calendar-2" defer></script>
 </body>
 </html>

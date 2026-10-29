@@ -1,9 +1,10 @@
 .monthly-page .breadcrumb a { color: #8692a0; }
 .monthly-page .breadcrumb a:hover { color: #35465b; }
 .monthly-heading { align-items: flex-end; }
-.month-select-wrap { display: grid; gap: 7px; min-width: 190px; color: #667487; font-size: 13px; font-weight: 700; }
-.month-select-wrap input { min-height: 48px; padding: 0 13px; border: 1px solid #d7dee7; border-radius: 9px; background: #fff; color: #29394e; font-size: 16px; font-weight: 700; }
-.month-select-wrap input:focus-visible { border-color: #86a73b; outline: 3px solid rgba(157,189,69,.18); }
+.monthly-date-picker-wrap { min-width: 280px; }
+.month-calendar { width: min(336px, calc(100vw - 32px)); }
+.month-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+.month-calendar-day { height: 43px; font-size: 13px; }
 .monthly-back-link { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid #e5e8ec; border-radius: 7px; background: #fff; color: #536176; font-size: 13px; font-weight: 700; }
 .monthly-back-link:hover { border-color: #cbd2dc; background: #f9fafb; }
 .monthly-banner { position: relative; display: flex; align-items: center; gap: 17px; min-height: 116px; padding: 22px 25px; overflow: hidden; border: 1px solid #253650; border-radius: 12px; background: linear-gradient(110deg,#17253a 0%,#202f45 62%,#263a4d 100%); color: #fff; box-shadow: 0 5px 18px rgba(20,34,53,.09); }
@@ -63,8 +64,8 @@
 }
 @media (max-width: 760px) {
   .monthly-heading { align-items: flex-start; }
-  .month-select-wrap { width: 100%; }
-  .month-select-wrap input { width: 100%; min-height: 52px; }
+  .monthly-date-picker-wrap { width: 100%; min-width: 0; }
+  .monthly-date-picker-wrap .date-picker-control { min-height: 56px; }
   .monthly-banner { align-items: flex-start; padding: 18px; }
   .monthly-banner-icon { flex-basis: 42px; width: 42px; height: 42px; }
   .monthly-banner h2 { font-size: 18px; }

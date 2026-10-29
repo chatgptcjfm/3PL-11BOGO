@@ -1,5 +1,13 @@
 (() => {
   const monthInput = document.getElementById('month-select');
+  const monthPickerWrap = document.getElementById('month-picker-wrap');
+  const monthPickerControl = document.getElementById('month-picker-control');
+  const monthPickerLabel = document.getElementById('month-picker-label');
+  const monthCalendar = document.getElementById('month-calendar');
+  const calendarYearLabel = document.getElementById('calendar-year-label');
+  const monthGrid = document.getElementById('month-grid');
+  const previousYearButton = document.getElementById('calendar-previous-year');
+  const nextYearButton = document.getElementById('calendar-next-year');
   const selectedMonthLabel = document.getElementById('selected-month-label');
   const headline = document.getElementById('monthly-headline');
   const coverage = document.getElementById('monthly-coverage');
@@ -10,6 +18,55 @@
   const numberFormat = new Intl.NumberFormat('ko-KR');
   const percentFormat = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const centerOrder = ['수도권센터', '경남센터(생활)', '경남센터(제지)', '경북센터', '전라센터', '제주센터'];
+  let availableMonths = new Set();
+  let calendarYear = new Date().getFullYear();
+
+  function formatMonthLabel(value) {
+    const [year, month] = value.split('-').map(Number);
+    return `${year}년 ${month}월`;
+  }
+
+  function closeMonthCalendar(restoreFocus = false) {
+    monthCalendar.hidden = true;
+    monthPickerControl.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) monthPickerControl.focus();
+  }
+
+  function renderMonthCalendar() {
+    const months = [...availableMonths].sort();
+    const firstYear = months.length ? Number(months[0].slice(0, 4)) : calendarYear;
+    const lastYear = months.length ? Number(months.at(-1).slice(0, 4)) : calendarYear;
+    calendarYearLabel.textContent = `${calendarYear}년`;
+    previousYearButton.disabled = !months.length || calendarYear <= firstYear;
+    nextYearButton.disabled = !months.length || calendarYear >= lastYear;
+
+    const today = new Date();
+    const todayMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    const buttons = Array.from({ length: 12 }, (_, index) => {
+      const monthNumber = index + 1;
+      const value = `${calendarYear}-${String(monthNumber).padStart(2, '0')}`;
+      const isAvailable = availableMonths.has(value);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'calendar-day month-calendar-day';
+      button.textContent = `${monthNumber}월`;
+      button.disabled = !isAvailable;
+      button.classList.toggle('is-selected', value === monthInput.value);
+      button.classList.toggle('is-today', value === todayMonth);
+      button.setAttribute('aria-pressed', String(value === monthInput.value));
+      button.setAttribute('aria-label', `${calendarYear}년 ${monthNumber}월${isAvailable ? ' 보고서 등록됨' : ' 보고서 미등록'}`);
+      if (isAvailable) {
+        button.addEventListener('click', () => {
+          closeMonthCalendar(true);
+          loadMonth(value);
+        });
+      } else {
+        button.title = '보고서 미등록';
+      }
+      return button;
+    });
+    monthGrid.replaceChildren(...buttons);
+  }
 
   function centerUnit(centerName) {
     return centerName === '경남센터(제지)' ? 'KG' : 'BOX';
@@ -107,6 +164,9 @@
     const [year, month] = report.month.split('-').map(Number);
     const monthLabel = `${year}년 ${month}월`;
     selectedMonthLabel.textContent = monthLabel;
+    monthPickerLabel.textContent = monthLabel;
+    calendarYear = year;
+    renderMonthCalendar();
     headline.textContent = summary.reportDays
       ? `${monthLabel} 운영 실적을 확인하세요.`
       : `${monthLabel}에 등록된 보고서가 없습니다.`;
@@ -132,7 +192,10 @@
   async function loadMonth(month) {
     if (!month) return;
     monthInput.value = month;
-    selectedMonthLabel.textContent = month.replace('-', '년 ') + '월';
+    monthPickerLabel.textContent = formatMonthLabel(month);
+    selectedMonthLabel.textContent = formatMonthLabel(month);
+    calendarYear = Number(month.slice(0, 4));
+    renderMonthCalendar();
     headline.textContent = '월간 보고 데이터를 불러오는 중입니다.';
     coverage.textContent = '등록된 보고일과 센터 접수 범위를 확인하고 있습니다.';
     showError('');
@@ -151,7 +214,34 @@
     }
   }
 
-  monthInput.addEventListener('change', () => loadMonth(monthInput.value));
+  monthPickerControl.addEventListener('click', () => {
+    renderMonthCalendar();
+    monthCalendar.hidden = !monthCalendar.hidden;
+    const isOpen = !monthCalendar.hidden;
+    monthPickerControl.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) {
+      const selectedMonth = monthGrid.querySelector('.month-calendar-day.is-selected:not(:disabled)');
+      const firstAvailableMonth = monthGrid.querySelector('.month-calendar-day:not(:disabled)');
+      (selectedMonth || firstAvailableMonth)?.focus();
+    }
+  });
+  previousYearButton.addEventListener('click', () => {
+    calendarYear -= 1;
+    renderMonthCalendar();
+  });
+  nextYearButton.addEventListener('click', () => {
+    calendarYear += 1;
+    renderMonthCalendar();
+  });
+  monthPickerWrap.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !monthCalendar.hidden) {
+      event.preventDefault();
+      closeMonthCalendar(true);
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!monthCalendar.hidden && !monthPickerWrap.contains(event.target)) closeMonthCalendar();
+  });
 
   const sidebar = document.getElementById('workspace-sidebar');
   const sidebarToggle = document.getElementById('sidebar-toggle');
@@ -196,9 +286,11 @@
       const response = await fetch('/api/reports/dates');
       if (!response.ok) throw new Error('등록된 보고일 목록을 불러오지 못했습니다.');
       const dates = await response.json();
+      availableMonths = new Set(dates.map((date) => date.slice(0, 7)));
       const latestMonth = dates.length ? dates[dates.length - 1].slice(0, 7) : fallbackMonth;
       await loadMonth(latestMonth);
     } catch (error) {
+      availableMonths = new Set();
       monthInput.value = fallbackMonth;
       await loadMonth(fallbackMonth);
       if (!errorMessage.textContent) showError(error.message || '보고일 목록을 불러오지 못했습니다.');
