@@ -7,8 +7,8 @@
   <meta name="description" content="3PL 센터별 월간 출고 실적과 결품·미배송 집계">
   <title>한달치 요약 | 3PL Control Tower</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/css/app.css?v=monthly-summary-calendar-2">
-  <link rel="stylesheet" href="/css/monthly.css?v=monthly-summary-calendar-2">
+  <link rel="stylesheet" href="/css/app.css?v=monthly-summary-rates-1">
+  <link rel="stylesheet" href="/css/monthly.css?v=monthly-summary-rates-1">
 </head>
 <body class="monthly-page">
   <div class="app-shell">
@@ -118,7 +118,8 @@
 
         <section class="monthly-panel" aria-labelledby="monthly-centers-title">
           <div class="monthly-panel-heading">
-            <div><div class="section-eyebrow">CENTER PERFORMANCE</div><h2 id="monthly-centers-title">센터별 월간 실적</h2><p>센터별 보고가 접수된 날짜의 합계입니다. 경남센터(제지)는 원본 단위인 KG로 표시합니다.</p></div>
+              <div><div class="section-eyebrow">CENTER PERFORMANCE</div><h2 id="monthly-centers-title">센터별 월간 실적</h2><p>센터별 보고가 접수된 날짜의 합계입니다. 경남센터(제지)는 원본 단위인 KG로 표시합니다.</p><div class="monthly-rate-legend" aria-label="납기율 색상 기준"><span><i class="rate-legend-dot rate-dot-high"></i>99.5% 이상</span><span><i class="rate-legend-dot rate-dot-mid"></i>98.0–99.4%</span><span><i class="rate-legend-dot rate-dot-low"></i>98.0% 미만</span></div></div>
+
             <span class="monthly-count" id="center-report-count">센터 보고 —</span>
           </div>
           <div class="monthly-table-wrap">
@@ -160,6 +161,6 @@
       </div>
     </main>
   </div>
-  <script src="/js/monthly-summary.js?v=monthly-summary-calendar-2" defer></script>
+  <script src="/js/monthly-summary.js?v=monthly-summary-rates-1" defer></script>
 </body>
 </html>

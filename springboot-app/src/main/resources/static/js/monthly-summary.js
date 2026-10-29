@@ -72,6 +72,18 @@
     return centerName === '경남센터(제지)' ? 'KG' : 'BOX';
   }
 
+  function rateColorClass(ratePercent) {
+    if (ratePercent >= 99.5) return 'monthly-rate-high';
+    if (ratePercent >= 98) return 'monthly-rate-mid';
+    return 'monthly-rate-low';
+  }
+
+  function setRateValue(element, ratePercent, hasData = true) {
+    element.textContent = percentFormat.format(ratePercent);
+    element.classList.remove('monthly-rate-high', 'monthly-rate-mid', 'monthly-rate-low', 'monthly-rate-empty');
+    element.classList.add(hasData ? rateColorClass(ratePercent) : 'monthly-rate-empty');
+  }
+
   function cell(text, className = '') {
     const element = document.createElement('td');
     element.textContent = text;
@@ -107,12 +119,13 @@
     centerRows.replaceChildren(...sortedCenters.map((center) => {
       const row = document.createElement('tr');
       const unit = centerUnit(center.centerName);
+      const ratePercent = Number(center.deliveryRate || 0) * 100;
       row.append(
         cell(center.centerName, 'monthly-center-name'),
         cell(`${numberFormat.format(center.reportDays)} / ${numberFormat.format(reportDays)}일`),
         cell(`${numberFormat.format(center.orderBoxes)} ${unit}`),
         cell(`${numberFormat.format(center.deliveredBoxes)} ${unit}`),
-        cell(`${percentFormat.format(Number(center.deliveryRate || 0) * 100)}%`, 'monthly-rate-cell'),
+        cell(`${percentFormat.format(ratePercent)}%`, `monthly-rate-cell ${rateColorClass(ratePercent)}`),
         cell(`${numberFormat.format(center.shortageBoxes)} ${unit}`),
         cell(`${numberFormat.format(center.unshippedBoxes)} ${unit}`)
       );
@@ -147,12 +160,13 @@
       const row = document.createElement('tr');
       const date = new Date(`${day.reportDate}T00:00:00`);
       const dateLabel = new Intl.DateTimeFormat('ko-KR', { month: 'numeric', day: 'numeric', weekday: 'short' }).format(date);
+      const ratePercent = Number(day.deliveryRate || 0) * 100;
       const unit = 'BOX';
       row.append(
         cell(dateLabel, 'monthly-date-cell'),
         cell(`${numberFormat.format(day.centerCount)} / 6`, day.centerCount >= 6 ? 'monthly-coverage-complete' : 'monthly-coverage-partial'),
         cell(`${numberFormat.format(day.orderBoxes)} ${unit}`),
-        cell(`${percentFormat.format(Number(day.deliveryRate || 0) * 100)}%`, 'monthly-rate-cell'),
+        cell(`${percentFormat.format(ratePercent)}%`, `monthly-rate-cell ${rateColorClass(ratePercent)}`),
         cell(`${numberFormat.format(day.unshippedBoxes)} ${unit}`)
       );
       return row;
@@ -171,7 +185,11 @@
       ? `${monthLabel} 운영 실적을 확인하세요.`
       : `${monthLabel}에 등록된 보고서가 없습니다.`;
 
-    document.getElementById('month-delivery-rate').textContent = percentFormat.format(Number(summary.deliveryRate || 0) * 100);
+    setRateValue(
+      document.getElementById('month-delivery-rate'),
+      Number(summary.deliveryRate || 0) * 100,
+      summary.reportDays > 0
+    );
     document.getElementById('month-order-boxes').textContent = numberFormat.format(summary.orderBoxes || 0);
     document.getElementById('month-shortage-boxes').textContent = numberFormat.format(summary.shortageBoxes || 0);
     document.getElementById('month-unshipped-boxes').textContent = numberFormat.format(summary.unshippedBoxes || 0);

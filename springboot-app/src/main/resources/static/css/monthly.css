@@ -44,6 +44,16 @@
 .monthly-table tbody tr:hover:not(:has(.monthly-empty)) { background: #fbfcfd; }
 .monthly-center-name { color: #344154 !important; font-weight: 700; }
 .monthly-rate-cell { color: #315da9 !important; font-weight: 750; }
+.monthly-rate-high { color: #248361 !important; font-weight: 800; }
+.monthly-rate-mid { color: #b27b22 !important; font-weight: 800; }
+.monthly-rate-low { color: #cf4f55 !important; font-weight: 800; }
+.monthly-rate-empty { color: #8792a0 !important; }
+.monthly-rate-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 9px; color: #768397; font-size: 12px; }
+.monthly-rate-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.rate-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.rate-dot-high { background: #248361; }
+.rate-dot-mid { background: #d0a03f; }
+.rate-dot-low { background: #cf4f55; }
 .monthly-empty { height: 100px !important; color: #8792a0 !important; text-align: center; }
 .monthly-detail-grid { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); gap: 15px; margin-top: 15px; }
 .issue-monthly-table { min-width: 550px; }
