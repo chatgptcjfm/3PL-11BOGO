@@ -494,25 +494,47 @@
       return;
     }
     const { reportDate, summary, centers, issues } = currentReport;
+    const issueRowsFor = (issueType) => issues
+      .filter((issue) => issue.issueType === issueType)
+      .map((issue) => [
+        issue.centerName, formatCauseName(issue.causeCode), issue.issueCount,
+        issue.boxCount, centerUnit(issue.centerName)
+      ]);
+    const otherIssues = issues.filter((issue) => !['결품', '미배송'].includes(issue.issueType));
     const rows = [
+      ['일일보고 요약'],
       ['보고일', reportDate],
-      ['주문량(BOX)', summary.orderBoxes],
-      ['납품량(BOX)', summary.deliveredBoxes],
-      ['결품량(BOX)', summary.shortageBoxes],
-      ['납품율(%)', percentFormat.format(Number(summary.deliveryRate) * 100)],
-      ['미배송량(BOX)', summary.unshippedBoxes],
+      ['주문량 합계(BOX)', summary.orderBoxes],
+      ['납품량 합계(BOX)', summary.deliveredBoxes],
+      ['결품량 합계(BOX)', summary.shortageBoxes],
+      ['납기율(%)', percentFormat.format(Number(summary.deliveryRate) * 100)],
+      ['미배송량 합계(BOX)', summary.unshippedBoxes],
       [],
-      ['센터', '단위', '주문량', '납품량', '결품량', '납품율(%)', '미배송량'],
+      ['센터현황'],
+      ['센터', '단위', '주문량', '납품량', '결품량', '납기율(%)', '미배송량'],
       ...centers.map((center) => [
         center.centerName, centerUnit(center.centerName), center.orderBoxes, center.deliveredBoxes, center.shortageBoxes,
         percentFormat.format(Number(center.deliveryRate) * 100), center.unshippedBoxes
       ]),
       [],
-      ['센터', '유형', '원인', '건수', '수량', '단위'],
-      ...issues.map((issue) => [
-        issue.centerName, issue.issueType, formatCauseName(issue.causeCode), issue.issueCount,
-        issue.boxCount, centerUnit(issue.centerName)
-      ])
+      ['결품 집계'],
+      ['센터', '원인', '건수', '수량', '단위'],
+      ...issueRowsFor('결품'),
+      ...(issues.some((issue) => issue.issueType === '결품') ? [] : [['결품 이슈 없음']]),
+      [],
+      ['미배송 집계'],
+      ['센터', '원인', '건수', '수량', '단위'],
+      ...issueRowsFor('미배송'),
+      ...(issues.some((issue) => issue.issueType === '미배송') ? [] : [['미배송 이슈 없음']]),
+      ...(otherIssues.length ? [
+        [],
+        ['기타 이슈 집계'],
+        ['센터', '유형', '원인', '건수', '수량', '단위'],
+        ...otherIssues.map((issue) => [
+          issue.centerName, issue.issueType, formatCauseName(issue.causeCode), issue.issueCount,
+          issue.boxCount, centerUnit(issue.centerName)
+        ])
+      ] : [])
     ];
     const csv = `\uFEFF${rows.map((row) => row.map((cell) => `"${String(cell ?? '').replaceAll('"', '""')}"`).join(',')).join('\r\n')}`;
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
