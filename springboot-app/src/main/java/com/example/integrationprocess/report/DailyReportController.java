@@ -9,6 +9,10 @@ import java.util.List;
 
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,9 +28,11 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 @RequestMapping("/api/reports")
 public class DailyReportController {
     private final JdbcTemplate jdbcTemplate;
+    private final ReportExportService reportExportService;
 
-    public DailyReportController(JdbcTemplate jdbcTemplate) {
+    public DailyReportController(JdbcTemplate jdbcTemplate, ReportExportService reportExportService) {
         this.jdbcTemplate = jdbcTemplate;
+        this.reportExportService = reportExportService;
     }
 
     @GetMapping("/dates")
@@ -130,6 +136,26 @@ public class DailyReportController {
                 fromDate, toDate);
 
         return new MonthlyReport(selectedMonth.toString(), totals, centers, topIssues, days);
+    }
+
+    @GetMapping(value = "/{date}/export", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    public ResponseEntity<byte[]> exportReport(
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        DailyReport report = reportForDate(date);
+        try {
+            byte[] workbook = reportExportService.createWorkbook(
+                    report.reportDate(), report.centers(), report.issues());
+            String filename = "3PL 집계현황-" + date + ".xlsx";
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            ContentDisposition.attachment().filename(filename, java.nio.charset.StandardCharsets.UTF_8).build().toString())
+                    .body(workbook);
+        } catch (java.io.IOException exception) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR,
+                    "엑셀 보고서를 생성하지 못했습니다.", exception);
+        }
     }
 
     @GetMapping("/{date}")
