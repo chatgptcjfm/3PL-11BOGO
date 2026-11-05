@@ -44,12 +44,12 @@ public class ReportExportService {
                     : BigDecimal.valueOf(boxDelivered).divide(BigDecimal.valueOf(boxOrder), 8, RoundingMode.HALF_UP);
 
             rowIndex = addSectionTitle(sheet, rowIndex, "■ 총집계", 2, styles.sectionTitle());
-            rowIndex = addKeyValue(sheet, rowIndex, "보고일", reportDate.toString(), styles.label(), styles.value());
-            rowIndex = addKeyValue(sheet, rowIndex, "주문량(BOX)", boxOrder, styles.label(), styles.number());
-            rowIndex = addKeyValue(sheet, rowIndex, "납품량(BOX)", boxDelivered, styles.label(), styles.number());
-            rowIndex = addKeyValue(sheet, rowIndex, "결품량(BOX)", boxShortage, styles.label(), styles.number());
-            rowIndex = addKeyValue(sheet, rowIndex, "납품율(%)", boxDeliveryRate, styles.label(), styles.percent());
-            rowIndex = addKeyValue(sheet, rowIndex, "미배송량(BOX)", boxUnshipped, styles.label(), styles.number());
+            rowIndex = addKeyValue(sheet, rowIndex, "보고일", reportDate.toString(), styles.summaryLabel(), styles.value());
+            rowIndex = addKeyValue(sheet, rowIndex, "주문량(BOX)", boxOrder, styles.summaryLabel(), styles.number());
+            rowIndex = addKeyValue(sheet, rowIndex, "납품량(BOX)", boxDelivered, styles.summaryLabel(), styles.number());
+            rowIndex = addKeyValue(sheet, rowIndex, "결품량(BOX)", boxShortage, styles.summaryLabel(), styles.number());
+            rowIndex = addKeyValue(sheet, rowIndex, "납품율(%)", boxDeliveryRate, styles.summaryLabel(), styles.percent());
+            rowIndex = addKeyValue(sheet, rowIndex, "미배송량(BOX)", boxUnshipped, styles.summaryLabel(), styles.number());
             rowIndex += 1;
 
             rowIndex = addSectionTitle(sheet, rowIndex, "■ 센터현황", 7, styles.sectionTitle());
@@ -127,6 +127,9 @@ public class ReportExportService {
             }
             Row issueTotal = sheet.createRow(rowIndex);
             setText(issueTotal.createCell(0), "합계", styles.totalCentered());
+            issueTotal.createCell(1).setCellStyle(styles.totalCentered());
+            issueTotal.createCell(2).setCellStyle(styles.totalCentered());
+            sheet.addMergedRegion(new CellRangeAddress(issueTotal.getRowNum(), issueTotal.getRowNum(), 0, 2));
             setNumber(issueTotal.createCell(4), totalIssueCount, styles.totalNumber());
             if (hasBoxIssues && hasKgIssues) {
                 setText(issueTotal.createCell(5), "단위별 합계 ↓", styles.totalCentered());
@@ -176,6 +179,11 @@ public class ReportExportService {
         label.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
         label.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
+        CellStyle summaryLabel = bordered(workbook, regular);
+        summaryLabel.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+        summaryLabel.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        summaryLabel.setAlignment(HorizontalAlignment.LEFT);
+
         CellStyle value = bordered(workbook, regular);
         value.setAlignment(HorizontalAlignment.RIGHT);
 
@@ -208,7 +216,7 @@ public class ReportExportService {
         CellStyle totalPercent = bordered(workbook, bold);
         totalPercent.setAlignment(HorizontalAlignment.RIGHT);
         totalPercent.setDataFormat(workbook.createDataFormat().getFormat("0%"));
-        return new ExportStyles(label, value, number, percent, header, body, bodyCentered, sectionTitle,
+        return new ExportStyles(label, summaryLabel, value, number, percent, header, body, bodyCentered, sectionTitle,
                 totalCentered, totalNumber, totalPercent);
     }
 
@@ -281,6 +289,7 @@ public class ReportExportService {
 
     private record ExportStyles(
             CellStyle label,
+            CellStyle summaryLabel,
             CellStyle value,
             CellStyle number,
             CellStyle percent,

@@ -50,6 +50,10 @@ class ExcelWorkbookServiceTest {
             var sheet = workbook.getSheetAt(0);
             assertEquals(200d, sheet.getRow(2).getCell(1).getNumericCellValue());
             assertEquals(190d, sheet.getRow(3).getCell(1).getNumericCellValue());
+            assertEquals(org.apache.poi.ss.usermodel.IndexedColors.GREY_25_PERCENT.getIndex(),
+                    sheet.getRow(1).getCell(0).getCellStyle().getFillForegroundColor());
+            assertEquals(org.apache.poi.ss.usermodel.IndexedColors.GREY_25_PERCENT.getIndex(),
+                    sheet.getRow(6).getCell(0).getCellStyle().getFillForegroundColor());
             assertEquals("합계", sheet.getRow(13).getCell(0).getStringCellValue());
             assertEquals(200d, sheet.getRow(13).getCell(2).getNumericCellValue());
             assertEquals(190d, sheet.getRow(13).getCell(3).getNumericCellValue());
@@ -59,6 +63,9 @@ class ExcelWorkbookServiceTest {
             assertEquals("합계", sheet.getRow(19).getCell(0).getStringCellValue());
             assertEquals(3, sheet.getRow(19).getCell(4).getNumericCellValue());
             assertEquals("단위별 합계 ↓", sheet.getRow(19).getCell(5).getStringCellValue());
+            assertTrue(sheet.getMergedRegions().stream().anyMatch(region ->
+                    region.getFirstRow() == 19 && region.getLastRow() == 19
+                            && region.getFirstColumn() == 0 && region.getLastColumn() == 2));
             assertEquals("BOX 합계", sheet.getRow(20).getCell(0).getStringCellValue());
             assertEquals(8, sheet.getRow(20).getCell(5).getNumericCellValue());
             assertEquals("KG 합계", sheet.getRow(21).getCell(0).getStringCellValue());
