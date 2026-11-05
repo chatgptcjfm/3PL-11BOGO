@@ -193,7 +193,7 @@ public class ReportExportService {
 
         CellStyle percent = bordered(workbook, regular);
         percent.setAlignment(HorizontalAlignment.RIGHT);
-        percent.setDataFormat(workbook.createDataFormat().getFormat("0%"));
+        percent.setDataFormat(workbook.createDataFormat().getFormat("0.0%"));
 
         CellStyle header = bordered(workbook, bold);
         header.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
@@ -215,7 +215,7 @@ public class ReportExportService {
         totalNumber.setDataFormat(workbook.createDataFormat().getFormat("#,##0;[Red]-#,##0;-"));
         CellStyle totalPercent = bordered(workbook, bold);
         totalPercent.setAlignment(HorizontalAlignment.RIGHT);
-        totalPercent.setDataFormat(workbook.createDataFormat().getFormat("0%"));
+        totalPercent.setDataFormat(workbook.createDataFormat().getFormat("0.0%"));
         return new ExportStyles(label, summaryLabel, value, number, percent, header, body, bodyCentered, sectionTitle,
                 totalCentered, totalNumber, totalPercent);
     }

@@ -58,6 +58,9 @@ class ExcelWorkbookServiceTest {
             assertEquals(200d, sheet.getRow(13).getCell(2).getNumericCellValue());
             assertEquals(190d, sheet.getRow(13).getCell(3).getNumericCellValue());
             assertEquals(0.96666667d, sheet.getRow(13).getCell(6).getNumericCellValue(), 0.000001d);
+            assertEquals("0.0%", sheet.getRow(5).getCell(1).getCellStyle().getDataFormatString());
+            assertEquals("0.0%", sheet.getRow(10).getCell(6).getCellStyle().getDataFormatString());
+            assertEquals("0.0%", sheet.getRow(13).getCell(6).getCellStyle().getDataFormatString());
             assertTrue(workbook.getFontAt(sheet.getRow(13).getCell(2).getCellStyle().getFontIndex()).getBold());
             assertEquals("BOX", sheet.getRow(10).getCell(1).getStringCellValue());
             assertEquals("합계", sheet.getRow(19).getCell(0).getStringCellValue());
