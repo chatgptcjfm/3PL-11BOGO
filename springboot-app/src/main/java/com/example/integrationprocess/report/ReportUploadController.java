@@ -170,14 +170,14 @@ public class ReportUploadController {
         jdbcTemplate.update(
                 """
                 INSERT INTO daily_report_resource
-                    (report_date, center_name, base_count, area_pyeong, office_staff, field_staff, forklift_count, hpt_count)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    (report_date, center_name, base_count, area_pyeong, capa, office_staff, field_staff, forklift_count, hpt_count)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE
-                    base_count = VALUES(base_count), area_pyeong = VALUES(area_pyeong),
+                    base_count = VALUES(base_count), area_pyeong = VALUES(area_pyeong), capa = VALUES(capa),
                     office_staff = VALUES(office_staff), field_staff = VALUES(field_staff),
                     forklift_count = VALUES(forklift_count), hpt_count = VALUES(hpt_count)
                 """,
-                date, centerName, update.baseCount(), update.areaPyeong(), update.officeStaff(),
+                date, centerName, update.baseCount(), update.areaPyeong(), update.capa(), update.officeStaff(),
                 update.fieldStaff(), update.forkliftCount(), update.hptCount());
         return ResponseEntity.ok(Map.of("message", "자원현황을 저장했습니다."));
     }
@@ -225,7 +225,9 @@ public class ReportUploadController {
         }
         int maximumCount = 1_000_000;
         BigDecimal area = update.areaPyeong();
-        return update.baseCount() >= 0 && update.baseCount() <= maximumCount
+        Integer capa = update.capa();
+        return (capa == null || (capa >= 0 && capa <= maximumCount))
+                && update.baseCount() >= 0 && update.baseCount() <= maximumCount
                 && update.officeStaff() >= 0 && update.officeStaff() <= maximumCount
                 && update.fieldStaff() >= 0 && update.fieldStaff() <= maximumCount
                 && update.forkliftCount() >= 0 && update.forkliftCount() <= maximumCount
@@ -244,6 +246,7 @@ public class ReportUploadController {
     public record ResourceUpdate(
             Integer baseCount,
             BigDecimal areaPyeong,
+            Integer capa,
             Integer officeStaff,
             Integer fieldStaff,
             Integer forkliftCount,

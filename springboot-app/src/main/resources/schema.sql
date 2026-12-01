@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS daily_report_resource (
   row_label VARCHAR(40) NOT NULL DEFAULT '내용',
   base_count INT NOT NULL DEFAULT 0,
   area_pyeong DECIMAL(12, 2) NOT NULL DEFAULT 0,
+  capa INT NULL,
   office_staff INT NOT NULL DEFAULT 0,
   field_staff INT NOT NULL DEFAULT 0,
   forklift_count INT NOT NULL DEFAULT 0,
@@ -74,3 +75,6 @@ CREATE TABLE IF NOT EXISTS daily_report_shortage_detail (
 
 ALTER TABLE daily_report_issue
   ADD COLUMN IF NOT EXISTS detail_reason TEXT;
+
+ALTER TABLE daily_report_resource
+  ADD COLUMN IF NOT EXISTS capa INT NULL AFTER area_pyeong;

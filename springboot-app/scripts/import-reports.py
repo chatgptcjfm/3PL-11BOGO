@@ -32,6 +32,18 @@ CENTER_BY_PREFIX = {
     "4": "전라센터",
     "5": "제주센터",
 }
+CENTER_CAPA = {
+    "수도권센터": 1000,
+    "경남센터(생활)": 250,
+    "경남센터(제지)": None,
+    "경북센터": 70,
+    "전라센터": 20,
+    "제주센터": 120,
+}
+CENTER_AREA_PYEONG = {
+    "경남센터(생활)": Decimal("300.00"),
+    "경남센터(제지)": Decimal("200.00"),
+}
 ALLOWED_CAUSES = {
     "공장재고부족",
     "공장재고이동누락",
@@ -307,7 +319,8 @@ def extract_report(
                     "center_name": center_name,
                     "row_label": str(resource_row.get(3) or "내용").strip(),
                     "base_count": as_int(resource_row.get(4)),
-                    "area_pyeong": as_decimal(resource_row.get(5)),
+                    "area_pyeong": CENTER_AREA_PYEONG.get(center_name, as_decimal(resource_row.get(5))),
+                    "capa": CENTER_CAPA[center_name],
                     "office_staff": as_int(resource_row.get(6)),
                     "field_staff": as_int(resource_row.get(7)),
                     "forklift_count": as_int(resource_row.get(8)),
@@ -448,14 +461,15 @@ def build_sql(reports: list[tuple[date, dict, list[dict], list[dict], list[dict]
                 continue
             statements.append(
                 "INSERT INTO daily_report_resource "
-                "(report_date, center_name, row_label, base_count, area_pyeong, office_staff, field_staff, forklift_count, hpt_count, remarks) VALUES "
+                "(report_date, center_name, row_label, base_count, area_pyeong, capa, office_staff, field_staff, forklift_count, hpt_count, remarks) VALUES "
                 f"({day}, {sql_text(resource['center_name'])}, {sql_text(resource['row_label'])}, "
                 f"{sql_num(resource['base_count'])}, {sql_decimal(resource['area_pyeong'])}, "
+                f"{sql_num(resource['capa']) if resource['capa'] is not None else 'NULL'}, "
                 f"{sql_num(resource['office_staff'])}, {sql_num(resource['field_staff'])}, "
                 f"{sql_num(resource['forklift_count'])}, {sql_num(resource['hpt_count'])}, "
                 f"{sql_nullable_text(resource['remarks'])}) "
                 "ON DUPLICATE KEY UPDATE row_label=VALUES(row_label), base_count=VALUES(base_count), "
-                "area_pyeong=VALUES(area_pyeong), office_staff=VALUES(office_staff), "
+                "area_pyeong=VALUES(area_pyeong), capa=VALUES(capa), office_staff=VALUES(office_staff), "
                 "field_staff=VALUES(field_staff), forklift_count=VALUES(forklift_count), "
                 "hpt_count=VALUES(hpt_count), remarks=VALUES(remarks);"
             )

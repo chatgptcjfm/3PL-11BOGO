@@ -214,7 +214,7 @@ public class DailyReportController {
 
         List<Resource> resources = jdbcTemplate.query(
                 """
-                SELECT center_name, row_label, base_count, area_pyeong, office_staff, field_staff,
+                SELECT center_name, row_label, base_count, area_pyeong, capa, office_staff, field_staff,
                        forklift_count, hpt_count, remarks
                 FROM daily_report_resource
                 WHERE report_date = ?
@@ -225,6 +225,7 @@ public class DailyReportController {
                         resultSet.getString("row_label"),
                         resultSet.getInt("base_count"),
                         resultSet.getBigDecimal("area_pyeong"),
+                        (Integer) resultSet.getObject("capa"),
                         resultSet.getInt("office_staff"),
                         resultSet.getInt("field_staff"),
                         resultSet.getInt("forklift_count"),
@@ -328,6 +329,7 @@ public class DailyReportController {
             String rowLabel,
             int baseCount,
             BigDecimal areaPyeong,
+            Integer capa,
             int officeStaff,
             int fieldStaff,
             int forkliftCount,

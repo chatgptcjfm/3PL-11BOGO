@@ -7,7 +7,7 @@
   <meta name="description" content="3PL 센터의 결품·미배송 이슈와 종결 상태를 한 화면에서 확인하는 일일보고 대시보드">
   <title>3PL 일일보고 | Control Tower</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/css/app.css?v=report-export-xlsx-1">
+  <link rel="stylesheet" href="/css/app.css?v=resource-capa-1">
 </head>
 <body>
   <div class="app-shell">
@@ -159,7 +159,7 @@
 
           <aside class="side-panels" id="resource-panel" role="tabpanel" aria-labelledby="tab-resources" hidden>
             <section class="panel center-panel resource-panel" id="centers">
-              <div class="compact-panel-head"><div><div class="section-eyebrow">CENTER RESOURCE STATUS</div><h2>센터별 자원현황</h2><p class="panel-description">선택한 센터의 거점·인원·장비 정보입니다. 화면을 우클릭하거나 변경 버튼을 누르세요.</p></div><button class="resource-edit-trigger" id="resource-edit-trigger" type="button" title="선택한 센터의 자원현황 변경">자원현황 변경</button></div>
+              <div class="compact-panel-head"><div><div class="section-eyebrow">CENTER RESOURCE STATUS</div><h2>센터별 자원현황</h2><p class="panel-description">선택한 센터의 면적·CAPA·인원·장비 정보입니다. 화면을 우클릭하거나 변경 버튼을 누르세요.</p></div><button class="resource-edit-trigger" id="resource-edit-trigger" type="button" title="선택한 센터의 자원현황 변경">자원현황 변경</button></div>
               <div class="center-summary"><span class="center-online"><i></i> 센터 자원 구성</span><span class="small-muted">보고일 <b id="resource-report-date">—</b></span></div>
               <nav class="center-tabs" id="center-tabs" role="tablist" aria-label="센터 선택">
                 <button class="center-tab" id="center-tab-capital" type="button" role="tab" aria-selected="true" aria-controls="active-center-panel" data-center-name="수도권센터">수도권</button>
@@ -178,6 +178,7 @@
                     <dl class="resource-metric-list">
                       <div><dt id="resource-base-label">거점 수</dt><dd><span id="resource-base-count">—</span><small>개</small></dd></div>
                       <div><dt>센터 면적</dt><dd><span id="resource-area-pyeong">—</span><small>평</small></dd></div>
+                      <div><dt>CAPA</dt><dd><span id="resource-capa">—</span></dd></div>
                     </dl>
                   </section>
                   <section class="resource-category-card">
@@ -214,10 +215,11 @@
   <dialog class="resource-edit-dialog" id="resource-edit-dialog" aria-labelledby="resource-edit-title">
     <form id="resource-edit-form">
       <div class="dialog-head"><div><div class="section-eyebrow">RESOURCE MANAGEMENT</div><h2 id="resource-edit-title">자원현황 변경</h2></div><button class="dialog-close" id="close-resource-edit" type="button" aria-label="닫기">×</button></div>
-      <p class="dialog-description"><strong id="resource-edit-center">센터</strong> · <span id="resource-edit-date">보고일</span>의 센터거점·인원·장비 수치를 수정합니다.</p>
+      <p class="dialog-description"><strong id="resource-edit-center">센터</strong> · <span id="resource-edit-date">보고일</span>의 면적·CAPA·인원·장비 수치를 수정합니다. CAPA를 모르는 센터는 비워 두세요.</p>
       <div class="resource-edit-grid">
         <label>거점 수<input name="baseCount" type="number" min="0" max="1000000" step="1" required></label>
         <label>센터 면적 (평)<input name="areaPyeong" type="number" min="0" max="10000000" step="0.01" required></label>
+        <label>CAPA<input name="capa" type="number" min="0" max="1000000" step="1"></label>
         <label>사무 인원 (명)<input name="officeStaff" type="number" min="0" max="1000000" step="1" required></label>
         <label>현장 인원 (명)<input name="fieldStaff" type="number" min="0" max="1000000" step="1" required></label>
         <label>지게차 (대)<input name="forkliftCount" type="number" min="0" max="1000000" step="1" required></label>
@@ -291,6 +293,6 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/js/app.js?v=report-export-xlsx-1" defer></script>
+  <script src="/js/app.js?v=resource-capa-1" defer></script>
 </body>
 </html>

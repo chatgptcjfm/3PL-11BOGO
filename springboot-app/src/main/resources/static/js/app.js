@@ -263,7 +263,7 @@
     if (!resource) {
       statusLine.textContent = '선택한 보고일의 자원 정보';
       emptyState.hidden = false;
-      ['resource-base-count', 'resource-area-pyeong', 'resource-total-staff', 'resource-office-staff',
+      ['resource-base-count', 'resource-area-pyeong', 'resource-capa', 'resource-total-staff', 'resource-office-staff',
         'resource-field-staff', 'resource-forklift-count', 'resource-hpt-count']
         .forEach((id) => setMetric(id, '—'));
       return;
@@ -276,6 +276,7 @@
     const fieldStaff = Number(resource.fieldStaff || 0);
     setMetric('resource-base-count', numberFormat.format(Number(resource.baseCount || 0)));
     setMetric('resource-area-pyeong', areaFormat.format(Number(resource.areaPyeong || 0)));
+    setMetric('resource-capa', resource.capa == null ? '미지정' : numberFormat.format(Number(resource.capa)));
     setMetric('resource-total-staff', numberFormat.format(officeStaff + fieldStaff));
     setMetric('resource-office-staff', numberFormat.format(officeStaff));
     setMetric('resource-field-staff', numberFormat.format(fieldStaff));
@@ -301,6 +302,7 @@
     for (const field of ['baseCount', 'areaPyeong', 'officeStaff', 'fieldStaff', 'forkliftCount', 'hptCount']) {
       resourceEditForm.elements.namedItem(field).value = String(resource[field] ?? 0);
     }
+    resourceEditForm.elements.namedItem('capa').value = resource.capa == null ? '' : String(resource.capa);
     resourceEditPassword.value = '';
     resourceEditSubmitButton.disabled = false;
     resourceEditSubmitButton.textContent = '저장';
@@ -616,6 +618,8 @@
       ['baseCount', 'areaPyeong', 'officeStaff', 'fieldStaff', 'forkliftCount', 'hptCount']
         .map((name) => [name, Number(resourceEditForm.elements.namedItem(name).value)])
     );
+    const capaValue = resourceEditForm.elements.namedItem('capa').value.trim();
+    payload.capa = capaValue === '' ? null : Number(capaValue);
     resourceEditSubmitButton.disabled = true;
     resourceEditSubmitButton.textContent = '저장 중…';
     setResourceEditStatus('자원현황을 저장하고 있습니다.');
